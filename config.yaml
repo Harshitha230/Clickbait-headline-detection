@@ -1,0 +1,122 @@
+# Clickbait Detector Configuration File
+
+# Project settings
+project_name: "Clickbait Headline Detector"
+random_seed: 42
+
+# Data settings
+# Using Clickbait Challenge 2017 dataset (pre-split into train/val/test)
+data:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  # Note: train/val/test splits come from Clickbait Challenge 2017
+  train_split: 0.70  # Not used with Clickbait 2017 data
+  val_split: 0.15    # Not used with Clickbait 2017 data
+  test_split: 0.15   # Not used with Clickbait 2017 data
+  min_headline_length: 3  # minimum words (relaxed for real-world data)
+  max_headline_length: 100  # maximum words (increased for real-world data)
+
+# Feature extraction settings
+features:
+  stylistic:
+    punctuation: true
+    capitalization: true
+    lexical: true
+    linguistic: true
+    clickbait_patterns: true
+
+  # Clickbait pattern keywords
+  clickbait_keywords:
+    - "won't believe"
+    - "will shock"
+    - "what happened next"
+    - "you need to"
+    - "this is why"
+    - "the reason"
+    - "make you"
+    - "tears"
+    - "amazing"
+    - "incredible"
+    - "unbelievable"
+    - "jaw-dropping"
+    - "mind-blowing"
+
+# Baseline model settings (Logistic Regression)
+baseline:
+  model_type: "logistic_regression"
+  regularization: "l2"
+  C_values: [0.001, 0.01, 0.1, 1.0, 10.0, 100.0]
+  max_iter: 1000
+  cv_folds: 5
+  class_weight: "balanced"
+
+# Neural model settings
+neural:
+  model_name: "distilbert-base-uncased"  # or "bert-base-uncased"
+  max_length: 64
+  batch_size: 16
+  learning_rate: 3.0e-5
+  num_epochs: 10
+  warmup_steps: 100
+  weight_decay: 0.01
+  gradient_accumulation_steps: 1
+  early_stopping_patience: 3
+  save_total_limit: 2
+  class_weight: "balanced"  # Handles data imbalance (same as baseline)
+
+# Additional model settings (TF-IDF + SVM)
+tfidf_model:
+  max_features: 5000
+  ngram_range: [1, 3]
+  min_df: 2
+  max_df: 0.95
+  use_idf: true
+  sublinear_tf: true
+  svm_C_values: [0.1, 1.0, 10.0]
+  svm_kernel: "linear"
+
+# Ensemble settings
+ensemble:
+  weights:
+    stylistic: 0.3
+    semantic: 0.5
+    tfidf: 0.2
+  voting: "soft"  # or "hard"
+
+# Evaluation settings
+evaluation:
+  metrics:
+    - "accuracy"
+    - "precision"
+    - "recall"
+    - "f1"
+    - "roc_auc"
+  confidence_level: 0.95
+  n_bootstrap_samples: 1000
+  error_analysis_samples: 30
+
+# Visualization settings
+visualization:
+  figure_format: "png"
+  figure_dpi: 300
+  style: "seaborn-v0_8-darkgrid"
+  color_palette: "Set2"
+
+# Paths
+paths:
+  models_dir: "models"
+  results_dir: "results"
+  figures_dir: "results/figures"
+  metrics_dir: "results/metrics"
+  error_analysis_dir: "results/error_analysis"
+
+# Interface settings (for bonus)
+interface:
+  app_type: "gradio"  # or "streamlit"
+  title: "Clickbait Headline Detector"
+  description: "An NLP system to classify news headlines as clickbait or legitimate"
+  examples:
+    - "You Won't Believe What This Celebrity Did Next!"
+    - "Federal Reserve Announces Interest Rate Decision"
+    - "10 Shocking Facts That Will Change Your Life Forever"
+    - "New Study Reveals Link Between Diet and Heart Disease"
